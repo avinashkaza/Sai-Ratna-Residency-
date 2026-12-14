@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>Sai Ratna Residency | Maintenance Payments</title>
+<style>
+:root{--navy:#14213d;--cream:#fff9f0;--gold:#c9a227;--ink:#252525;--muted:#667085;--line:#eadfca}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:18px}.hero{overflow:hidden;border-radius:18px;box-shadow:0 8px 26px #14213d18;background:var(--navy)}.hero img{display:block;width:100%;height:auto}
+.intro{text-align:center;padding:22px 12px 10px}.intro h1{color:var(--navy);font-size:clamp(23px,4vw,32px);margin:0 0 6px}.intro p{color:var(--muted);margin:0;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 5px 18px #14213d0b}.panel h2{color:var(--navy);font-size:20px;margin:0 0 14px}.officers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.officer{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf9}.role{color:#8a6a0a;text-transform:uppercase;letter-spacing:.7px;font-size:11px;font-weight:700}.person{font-weight:700;color:var(--navy);font-size:17px;margin:3px 0}.meta{font-size:13px;color:var(--muted)}.meta a{color:var(--navy);font-weight:700;text-decoration:none}
+.flats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf9;text-align:center}.flat strong{display:block;color:var(--navy);font-size:19px;margin-bottom:8px}.pay{display:block;background:var(--navy);color:#fff;text-decoration:none;border-radius:9px;padding:10px 8px;font-weight:700;font-size:13px}.pay:active{transform:scale(.98)}.amount{text-align:center;background:#f8f0dc;border:1px solid #ead9ac;border-radius:12px;padding:13px;margin-bottom:14px}.amount b{font-size:25px;color:var(--navy)}.small{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding:6px 12px 24px}
+@media(max-width:560px){.wrap{padding:12px}.officers{grid-template-columns:1fr 1fr}.flats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.officer{padding:11px}}
+@media(max-width:360px){.officers{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
+<div class="hero"><img src="assets/residency-header.png" alt="Sai Ratna Residency logo, name and address"></div>
+<section class="intro"><h1>Residents' Maintenance Payment</h1><p>Choose your flat below to open your UPI payment app.</p></section>
+<section class="panel"><h2>Management Committee</h2><div class="officers">
+<div class="officer"><div class="role">President</div><div class="person">Pankaj</div><div class="meta">Flat 101<br><a href="tel:9848125422">98481 25422</a></div></div>
+<div class="officer"><div class="role">Secretary</div><div class="person">Harsha</div><div class="meta">Flat 303<br><a href="tel:9505440389">95054 40389</a></div></div>
+<div class="officer"><div class="role">Treasurer</div><div class="person">Avinash</div><div class="meta">Flat 104<br><a href="tel:9441799474">94417 99474</a></div></div>
+<div class="officer"><div class="role">Joint Secretary</div><div class="person">Raghuram</div><div class="meta">Flat 302<br><a href="tel:8500029274">85000 29274</a></div></div>
+</div></section>
+<section class="panel"><h2>Monthly Maintenance</h2><div class="amount"><div>Maintenance amount per flat</div><b>₹1,400</b></div>
+<div class="flats" id="flat-list"></div>
+<p class="small">Payment recipient: <b>Kaza Kalyani</b> · UPI ID: <b>8977642450-2@ybl</b></p>
+</section>
+<p class="foot">Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011<br>After opening your UPI app, verify the recipient name and amount before approving. This website does not collect or confirm payments. Please never share your UPI PIN.</p>
+</main>
+<script>
+const flats=['G1','G2','G3','101','102','103','104','201','202','203','204','301','302','303','304'];
+const list=document.getElementById('flat-list');
+for(const flat of flats){
+ const note=`SRR Maintenance ${flat}`;
+ const params=new URLSearchParams({pa:'8977642450-2@ybl',pn:'Kaza Kalyani',am:'1400',cu:'INR',tn:note});
+ const card=document.createElement('div');card.className='flat';
+ const label=document.createElement('strong');label.textContent=`Flat ${flat}`;
+ const link=document.createElement('a');link.className='pay';link.href=`upi://pay?${params.toString()}`;link.textContent='Pay ₹1,400';
+ card.append(label,link);list.append(card);
+}
+</script></body></html>
