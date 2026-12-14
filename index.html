@@ -35,7 +35,16 @@
 </section>
 <p class="foot" data-en="Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011. Before making a payment, verify the recipient name, amount and bank details in your payment app. This website does not collect or confirm payments. Never share your UPI PIN or OTP." data-te="సాయి రత్న రెసిడెన్సీ · డోర్ నం. 21-7-6, పాపరాజు వీధి, సత్యనారాయణపురం, విజయవాడ – 520011. చెల్లించే ముందు మీ చెల్లింపు యాప్‌లో గ్రహీత పేరు, మొత్తం మరియు బ్యాంక్ వివరాలను నిర్ధారించుకోండి. ఈ వెబ్‌సైట్ చెల్లింపులను స్వీకరించదు లేదా ధృవీకరించదు. మీ UPI PIN లేదా OTPను ఎవరితోనూ పంచుకోకండి.">Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011. Before making a payment, verify the recipient name, amount and bank details in your payment app. This website does not collect or confirm payments. Never share your UPI PIN or OTP.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://kzracuiqrifxokuzqhhb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_61KO_wFvm3F5TTqUP-Nu6A_VfRKZv8-";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const flats=['G1','G2','G3','101','102','103','104','201','202','203','204','301','302','303','304'];
 let currentLanguage='en';
 function renderFlats(){
