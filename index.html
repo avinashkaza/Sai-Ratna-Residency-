@@ -6,42 +6,56 @@
 <title>Sai Ratna Residency | Maintenance Payments</title>
 <style>
 :root{--navy:#14213d;--cream:#fff9f0;--gold:#c9a227;--ink:#252525;--muted:#667085;--line:#eadfca}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans Telugu",sans-serif;line-height:1.55}
 .wrap{max-width:900px;margin:0 auto;padding:18px}.hero{overflow:hidden;border-radius:18px;box-shadow:0 8px 26px #14213d18;background:var(--navy)}.hero img{display:block;width:100%;height:auto}
-.intro{text-align:center;padding:22px 12px 10px}.intro h1{color:var(--navy);font-size:clamp(23px,4vw,32px);margin:0 0 6px}.intro p{color:var(--muted);margin:0;font-size:14px}
+.language{text-align:right;margin:14px 0 0}.language button{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer;margin-left:6px}.language button.active{background:var(--navy);color:white}
+.intro{text-align:center;padding:18px 12px 10px}.intro h1{color:var(--navy);font-size:clamp(23px,4vw,32px);margin:0 0 6px}.intro p{color:var(--muted);margin:0;font-size:14px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 5px 18px #14213d0b}.panel h2{color:var(--navy);font-size:20px;margin:0 0 14px}.officers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.officer{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf9}.role{color:#8a6a0a;text-transform:uppercase;letter-spacing:.7px;font-size:11px;font-weight:700}.person{font-weight:700;color:var(--navy);font-size:17px;margin:3px 0}.meta{font-size:13px;color:var(--muted)}.meta a{color:var(--navy);font-weight:700;text-decoration:none}.wa{display:inline-block;margin-top:8px;background:#168b52;color:#fff!important;text-decoration:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
-.flats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf9;text-align:center}.flat strong{display:block;color:var(--navy);font-size:19px;margin-bottom:8px}.pay{display:block;background:var(--navy);color:#fff;text-decoration:none;border-radius:9px;padding:10px 8px;font-weight:700;font-size:13px}.pay:active{transform:scale(.98)}.amount{text-align:center;background:#f8f0dc;border:1px solid #ead9ac;border-radius:12px;padding:13px;margin-bottom:14px}.amount b{font-size:25px;color:var(--navy)}.small{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}.payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pay-option{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fffdf9}.pay-option h3{margin:0 0 8px;color:var(--navy);font-size:16px}.qr{display:block;width:min(100%,280px);height:auto;margin:8px auto;border-radius:8px}.details{font-size:14px;line-height:1.8;overflow-wrap:anywhere}.details b{color:var(--navy)}.copy-note{font-size:12px;color:var(--muted);margin-top:8px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:6px 12px 24px}
+.flats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf9;text-align:center}.flat strong{display:block;color:var(--navy);font-size:19px;margin-bottom:8px}.pay{display:block;background:var(--navy);color:#fff;text-decoration:none;border-radius:9px;padding:10px 8px;font-weight:700;font-size:13px}.pay:active{transform:scale(.98)}.amount{text-align:center;background:#f8f0dc;border:1px solid #ead9ac;border-radius:12px;padding:13px;margin-bottom:14px}.amount b{font-size:25px;color:var(--navy)}.payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pay-option{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fffdf9}.pay-option h3{margin:0 0 8px;color:var(--navy);font-size:16px}.details{font-size:14px;line-height:1.9;overflow-wrap:anywhere}.details b{color:var(--navy)}.copy-note{font-size:12px;color:var(--muted);margin-top:8px}.small{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding:6px 12px 24px}
 @media(max-width:560px){.payment-grid{grid-template-columns:1fr}.wrap{padding:12px}.officers{grid-template-columns:1fr 1fr}.flats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.officer{padding:11px}}
 @media(max-width:360px){.officers{grid-template-columns:1fr}}
 </style></head>
 <body><main class="wrap">
-<div class="hero"><img src="assets/residency-header.png" alt="Sai Ratna Residency logo, name and address"></div>
-<section class="intro"><h1>Residents' Maintenance Payment</h1><p>Choose your flat below to open your UPI payment app.</p></section>
-<section class="panel"><h2>Management Committee</h2><div class="officers">
-<div class="officer"><div class="role">President</div><div class="person">Pankaj</div><div class="meta">Flat 101<br><a href="tel:9848125422">98481 25422</a><br><a class="wa" href="https://wa.me/919848125422" target="_blank" rel="noopener">WhatsApp President</a></div></div>
-<div class="officer"><div class="role">Secretary</div><div class="person">Harsha</div><div class="meta">Flat 303<br><a href="tel:9505440389">95054 40389</a><br><a class="wa" href="https://wa.me/919505440389" target="_blank" rel="noopener">WhatsApp Secretary</a></div></div>
-<div class="officer"><div class="role">Treasurer</div><div class="person">Avinash</div><div class="meta">Flat 104<br><a href="tel:9441799474">94417 99474</a><br><a class="wa" href="https://wa.me/919441799474" target="_blank" rel="noopener">WhatsApp Treasurer</a></div></div>
-<div class="officer"><div class="role">Joint Secretary</div><div class="person">Raghuram</div><div class="meta">Flat 302<br><a href="tel:8500029274">85000 29274</a><br><a class="wa" href="https://wa.me/918500029274" target="_blank" rel="noopener">WhatsApp Joint Secretary</a></div></div>
+<div class="hero"><img src="assets/residency-header.png" alt="Sai Ratna Residency"></div>
+<div class="language" aria-label="Choose language"><button type="button" id="enBtn" class="active" onclick="setLanguage('en')">English</button><button type="button" id="teBtn" onclick="setLanguage('te')">తెలుగు</button></div>
+<section class="intro"><h1 data-en="Residents' Maintenance Payment" data-te="నివాసితుల నెలవారీ మెయింటెనెన్స్ చెల్లింపు">Residents' Maintenance Payment</h1><p data-en="Choose your flat below to open your UPI payment app." data-te="మీ UPI చెల్లింపు యాప్‌ను తెరవడానికి క్రింద మీ ఫ్లాట్‌ను ఎంచుకోండి.">Choose your flat below to open your UPI payment app.</p></section>
+<section class="panel"><h2 data-en="Management Committee" data-te="నిర్వహణ కమిటీ">Management Committee</h2><div class="officers">
+<div class="officer"><div class="role" data-en="President" data-te="అధ్యక్షుడు">President</div><div class="person">Pankaj</div><div class="meta"><span data-en="Flat" data-te="ఫ్లాట్">Flat</span> 101<br><a href="tel:9848125422">98481 25422</a><br><a class="wa" href="https://wa.me/919848125422" target="_blank" rel="noopener" data-en="WhatsApp President" data-te="అధ్యక్షుడికి WhatsApp">WhatsApp President</a></div></div>
+<div class="officer"><div class="role" data-en="Secretary" data-te="కార్యదర్శి">Secretary</div><div class="person">Harsha</div><div class="meta"><span data-en="Flat" data-te="ఫ్లాట్">Flat</span> 303<br><a href="tel:9505440389">95054 40389</a><br><a class="wa" href="https://wa.me/919505440389" target="_blank" rel="noopener" data-en="WhatsApp Secretary" data-te="కార్యదర్శికి WhatsApp">WhatsApp Secretary</a></div></div>
+<div class="officer"><div class="role" data-en="Treasurer" data-te="కోశాధికారి">Treasurer</div><div class="person">Avinash</div><div class="meta"><span data-en="Flat" data-te="ఫ్లాట్">Flat</span> 104<br><a href="tel:9441799474">94417 99474</a><br><a class="wa" href="https://wa.me/919441799474" target="_blank" rel="noopener" data-en="WhatsApp Treasurer" data-te="కోశాధికారికి WhatsApp">WhatsApp Treasurer</a></div></div>
+<div class="officer"><div class="role" data-en="Joint Secretary" data-te="సంయుక్త కార్యదర్శి">Joint Secretary</div><div class="person">Raghuram</div><div class="meta"><span data-en="Flat" data-te="ఫ్లాట్">Flat</span> 302<br><a href="tel:8500029274">85000 29274</a><br><a class="wa" href="https://wa.me/918500029274" target="_blank" rel="noopener" data-en="WhatsApp Joint Secretary" data-te="సంయుక్త కార్యదర్శికి WhatsApp">WhatsApp Joint Secretary</a></div></div>
 </div></section>
-<section class="panel"><h2>Monthly Maintenance</h2><div class="amount"><div>Maintenance amount per flat</div><b>₹1,400</b></div>
+<section class="panel"><h2 data-en="Monthly Maintenance" data-te="నెలవారీ మెయింటెనెన్స్">Monthly Maintenance</h2><div class="amount"><div data-en="Maintenance amount per flat" data-te="ప్రతి ఫ్లాట్‌కు మెయింటెనెన్స్ మొత్తం">Maintenance amount per flat</div><b>₹1,400</b></div>
 <div class="flats" id="flat-list"></div>
 <div class="payment-grid">
-<div class="pay-option"><h3>Scan &amp; Pay using PhonePe</h3><img class="qr" src="assets/phonepe-qr.webp" alt="PhonePe QR code for Kaza Kalyani"><div class="details">Name: <b>Kaza Kalyani</b><br>PhonePe / Google Pay number: <b><a href="tel:8977642450">89776 42450</a></b><br>UPI ID: <b>8977642450-2@ybl</b></div></div>
-<div class="pay-option"><h3>Bank Transfer</h3><div class="details">Account name: <b>Kaza Kalyani</b><br>Bank: <b>Union Bank of India</b><br>Account number: <b>050412010000075</b><br>IFSC: <b>UBIN0805041</b></div><p class="copy-note">Please double-check the account name, account number and IFSC in your banking app before transferring.</p></div>
+<div class="pay-option"><h3 data-en="PhonePe / Google Pay" data-te="PhonePe / Google Pay">PhonePe / Google Pay</h3><div class="details"><span data-en="Account name" data-te="ఖాతాదారుడి పేరు">Account name</span>: <b>Kaza Kalyani</b><br><span data-en="PhonePe / Google Pay number" data-te="PhonePe / Google Pay నంబర్">PhonePe / Google Pay number</span>: <b><a href="tel:8977642450">89776 42450</a></b><br><span data-en="UPI ID" data-te="UPI ఐడి">UPI ID</span>: <b>8977642450-2@ybl</b></div><p class="copy-note" data-en="Open PhonePe or Google Pay and pay using this mobile number or UPI ID. Please verify the recipient name before paying." data-te="ఈ మొబైల్ నంబర్ లేదా UPI ఐడీ ద్వారా PhonePe లేదా Google Payలో చెల్లించండి. చెల్లించే ముందు ఖాతాదారుడి పేరును నిర్ధారించుకోండి.">Open PhonePe or Google Pay and pay using this mobile number or UPI ID. Please verify the recipient name before paying.</p></div>
+<div class="pay-option"><h3 data-en="Bank Transfer" data-te="బ్యాంక్ ద్వారా చెల్లింపు">Bank Transfer</h3><div class="details"><span data-en="Account name" data-te="ఖాతాదారుడి పేరు">Account name</span>: <b>Kaza Kalyani</b><br><span data-en="Bank" data-te="బ్యాంక్">Bank</span>: <b>Union Bank of India</b><br><span data-en="Account number" data-te="ఖాతా నంబర్">Account number</span>: <b>050412010000075</b><br><span data-en="IFSC" data-te="IFSC కోడ్">IFSC</span>: <b>UBIN0805041</b></div><p class="copy-note" data-en="Please double-check the account name, account number and IFSC in your banking app before transferring." data-te="డబ్బు పంపే ముందు మీ బ్యాంకింగ్ యాప్‌లో ఖాతాదారుడి పేరు, ఖాతా నంబర్ మరియు IFSC వివరాలను సరిచూసుకోండి.">Please double-check the account name, account number and IFSC in your banking app before transferring.</p></div>
 </div>
-<p class="small">For monthly maintenance, use the flat-wise Pay ₹1,400 button above or scan the QR code. Please verify the payment details before authorising.</p>
+<p class="small" data-en="Use the Pay ₹1,400 button for your flat, or pay using PhonePe / Google Pay or bank transfer. Please verify all details before authorising payment." data-te="మీ ఫ్లాట్‌కు సంబంధించిన ₹1,400 చెల్లింపు బటన్‌ను ఉపయోగించండి లేదా PhonePe / Google Pay లేదా బ్యాంక్ ట్రాన్స్‌ఫర్ ద్వారా చెల్లించండి. చెల్లింపును ఆమోదించే ముందు వివరాలను నిర్ధారించుకోండి.">Use the Pay ₹1,400 button for your flat, or pay using PhonePe / Google Pay or bank transfer. Please verify all details before authorising payment.</p>
 </section>
-<p class="foot">Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011<br>Before making a payment, verify the recipient name, amount and bank details in your payment app. This website does not collect or confirm payments. Never share your UPI PIN or OTP.</p>
+<p class="foot" data-en="Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011. Before making a payment, verify the recipient name, amount and bank details in your payment app. This website does not collect or confirm payments. Never share your UPI PIN or OTP." data-te="సాయి రత్న రెసిడెన్సీ · డోర్ నం. 21-7-6, పాపరాజు వీధి, సత్యనారాయణపురం, విజయవాడ – 520011. చెల్లించే ముందు మీ చెల్లింపు యాప్‌లో గ్రహీత పేరు, మొత్తం మరియు బ్యాంక్ వివరాలను నిర్ధారించుకోండి. ఈ వెబ్‌సైట్ చెల్లింపులను స్వీకరించదు లేదా ధృవీకరించదు. మీ UPI PIN లేదా OTPను ఎవరితోనూ పంచుకోకండి.">Sai Ratna Residency · Door No. 21-7-6, Paparaju Street, Satyanarayana Puram, Vijayawada – 520011. Before making a payment, verify the recipient name, amount and bank details in your payment app. This website does not collect or confirm payments. Never share your UPI PIN or OTP.</p>
 </main>
 <script>
 const flats=['G1','G2','G3','101','102','103','104','201','202','203','204','301','302','303','304'];
-const list=document.getElementById('flat-list');
-for(const flat of flats){
- const note=`SRR Maintenance ${flat}`;
- const params=new URLSearchParams({pa:'8977642450-2@ybl',pn:'Kaza Kalyani',am:'1400',cu:'INR',tn:note});
- const card=document.createElement('div');card.className='flat';
- const label=document.createElement('strong');label.textContent=`Flat ${flat}`;
- const link=document.createElement('a');link.className='pay';link.href=`upi://pay?${params.toString()}`;link.textContent='Pay ₹1,400';
- card.append(label,link);list.append(card);
+let currentLanguage='en';
+function renderFlats(){
+ const list=document.getElementById('flat-list'); list.innerHTML='';
+ for(const flat of flats){
+  const note=`SRR Maintenance ${flat}`;
+  const params=new URLSearchParams({pa:'8977642450-2@ybl',pn:'Kaza Kalyani',am:'1400',cu:'INR',tn:note});
+  const card=document.createElement('div');card.className='flat';
+  const label=document.createElement('strong');label.textContent=(currentLanguage==='en'?'Flat ':'ఫ్లాట్ ')+flat;
+  const link=document.createElement('a');link.className='pay';link.href=`upi://pay?${params.toString()}`;link.textContent=currentLanguage==='en'?'Pay ₹1,400':'₹1,400 చెల్లించండి';
+  card.append(label,link);list.append(card);
+ }
 }
+function setLanguage(lang){
+ currentLanguage=lang;
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[lang];});
+ document.getElementById('enBtn').classList.toggle('active',lang==='en');
+ document.getElementById('teBtn').classList.toggle('active',lang==='te');
+ renderFlats();
+}
+renderFlats();
 </script></body></html>
