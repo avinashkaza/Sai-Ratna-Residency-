@@ -67,7 +67,25 @@ function render(){
  $("total").textContent=payments.length;$("pending").textContent=payments.filter(p=>p.status==="pending").length;$("paid").textContent=payments.filter(p=>p.status==="paid").length;
  $("rows").innerHTML=list.length?list.map(p=>{
  const flat=p.flats||{},s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
- const text=`Hello ${flat.owner_name||"Resident"}, your maintenance payment of ${rupees(p.amount)} for ${flat.flat_number||"your flat"} (${month(p.billing_month)}) has been confirmed by Sai Ratna Residency. Thank you.`;
+ const text=`*SAI RATNA RESIDENCY*
+*MAINTENANCE PAYMENT CONFIRMATION*
+
+Dear ${flat.owner_name||"Resident"},
+
+We are pleased to confirm that your maintenance payment has been received successfully.
+
+*Payment Details*
+• Flat Number: ${flat.flat_number||"—"}
+• Billing Month: ${month(p.billing_month)}
+• Amount Paid: ${rupees(p.amount)}
+• Payment Status: *SUCCESSFUL*
+
+Thank you for your timely contribution towards maintaining our residential community.
+
+We appreciate your cooperation.
+
+*Regards,*
+Sai Ratna Residency Management`;
  const wa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(text)}`:"";
  return `<tr><td><b>${esc(flat.flat_number||"Unknown")}</b><br>${esc(flat.owner_name||"—")}<br><span class="muted">${esc(flat.phone_number||"")}</span></td>
  <td>${esc(month(p.billing_month))}</td><td><b>${rupees(p.amount)}</b></td><td>${esc(p.transaction_reference||"Not provided")}</td>
