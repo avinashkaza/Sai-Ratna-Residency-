@@ -87,7 +87,33 @@ We appreciate your cooperation.
 *Regards,*
 Sai Ratna Residency Management`;
  const wa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(text)}`:"";
-const reminderText=`*SAI RATNA RESIDENCY*\n\nDear ${flat.owner_name||"Resident"},\n\nThis is a friendly reminder that your maintenance payment for *${month(p.billing_month)}* is still pending.\n\n*Flat Number:* ${flat.flat_number||"—"}\n*Amount Due:* ${rupees(p.amount)}\n*Due Date:* 10th of the month\n\nKindly complete your payment at the earliest. Thank you for your cooperation.\n\n*Regards,*\nSai Ratna Residency Management`;
+const reminderText=`*SAI RATNA RESIDENCY*
+*MONTHLY MAINTENANCE REMINDER*
+
+Dear ${flat.owner_name||"Resident"},
+
+Your maintenance payment for *${month(p.billing_month)}* is still pending.
+
+*PAYMENT DETAILS*
+Flat Number: ${flat.flat_number||"—"}
+Amount Due: ${rupees(p.amount)}
+Due Date: 10th of the month
+
+*PAYMENT OPTIONS*
+Google Pay / PhonePe
+Name: Kaza Kalyani
+Mobile: 8977642450
+
+*Website:*
+https://sairatnaresidency.netlify.app/
+
+Please scan the attached PhonePe QR code to pay.
+After payment, submit your UPI transaction reference on our website.
+
+Thank you for your cooperation.
+
+*Regards,*
+Sai Ratna Residency Management`;
 const reminderWa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(reminderText)}`:"";
  return `<tr><td><b>${esc(flat.flat_number||"Unknown")}</b><br>${esc(flat.owner_name||"—")}<br><span class="muted">${esc(flat.phone_number||"")}</span></td>
  <td>${esc(month(p.billing_month))}</td><td><b>${rupees(p.amount)}</b></td><td>${esc(p.transaction_reference||"Not provided")}</td>
