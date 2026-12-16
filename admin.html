@@ -208,4 +208,28 @@ $("rows").addEventListener("click",e=>{const b=e.target.closest("button[data-sta
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();payments=[];$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("password").value=""});
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await openDashboard(data.session.user)}catch(e){await db.auth.signOut();msg($("loginMsg"),e.message,"error")}}})();
-</script></body></html>
+$("saveExpense").addEventListener("click", async () => {
+  const expense = {
+    expense_date: $("expenseDate").value,
+    category: $("expenseCategory").value,
+    description: $("expenseDescription").value.trim(),
+    amount: Number($("expenseAmount").value),
+    payment_mode: $("expenseMode").value
+  };
+
+  if (!expense.expense_date || !expense.category || !expense.amount || expense.amount <= 0) {
+    msg($("expenseMsg"), "Please enter date, category and a valid amount.", "error");
+    return;
+  }
+
+  const { error } = await db.from("expenses").insert(expense);
+
+  if (error) {
+    msg($("expenseMsg"), error.message, "error");
+    return;
+  }
+
+  msg($("expenseMsg"), "Expense saved successfully!", "success");
+  $("expenseDescription").value = "";
+  $("expenseAmount").value = "";
+});</script></body></html>
