@@ -114,7 +114,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id.replace(/^#/,""));let payments=[];
 function msg(el,text,kind=""){el.textContent=text;el.className=kind}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function rupees(v){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0))}
+function rupees(v){return "Rs. "+new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(Number(v||0))}
 function month(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}):"—"}
 async function isAdmin(user){
  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
@@ -351,21 +351,26 @@ $("downloadReport").addEventListener("click", async () => {
   const navy = [20,33,61], gold = [201,162,39];
   const titleMonth = new Date(start+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
 
-  doc.setFillColor(...navy); doc.rect(0,0,210,39,"F");
-  doc.setDrawColor(...gold); doc.setLineWidth(1.5); doc.line(0,40,210,40);
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20);
-  doc.text("SAI RATNA RESIDENCY",14,17);
-  doc.setFont("helvetica","normal"); doc.setFontSize(9);
-  doc.text("Door No. 21-7-6, Paparaju Street, Satyanarayana Puram,",14,25);
-  doc.text("Vijayawada - 520011",14,31);
+  // Load the existing Sai Ratna Residency banner from the site's assets folder.
+  const bannerResponse = await fetch("assets/residency-header.png");
+  if(!bannerResponse.ok) throw new Error("Could not load the residency logo image");
+  const bannerBlob = await bannerResponse.blob();
+  const bannerData = await new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error("Could not read the residency logo image"));
+    reader.readAsDataURL(bannerBlob);
+  });
+  doc.addImage(bannerData,"PNG",10,8,190,57);
+  doc.setDrawColor(...gold); doc.setLineWidth(1.2); doc.line(10,68,200,68);
   doc.setTextColor(30,30,30); doc.setFont("helvetica","bold"); doc.setFontSize(15);
-  doc.text("MONTHLY INCOME & EXPENSE STATEMENT",14,51);
+  doc.text("MONTHLY INCOME & EXPENSE STATEMENT",14,80);
   doc.setFont("helvetica","normal"); doc.setFontSize(11);
-  doc.text(`Report period: ${titleMonth}`,14,59);
-  doc.text(`Prepared on: ${new Date().toLocaleDateString("en-IN")}`,14,66);
+  doc.text(`Report period: ${titleMonth}`,14,88);
+  doc.text(`Prepared on: ${new Date().toLocaleDateString("en-IN")}`,14,95);
 
   doc.autoTable({
-    startY:74,
+    startY:103,
     head:[["Summary","Amount"]],
     body:[
       ["Maintenance received during this month",rupees(monthIncome)],
