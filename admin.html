@@ -115,9 +115,9 @@ async function load(){
  payments=data||[];render();
 }
 function render(){
- const f=$("#filter").value;
-const t=$("#search").value.trim().toLowerCase();
-const selectedMonth=$("#monthFilter").value;
+ const f=$("filter").value;
+const t=$("search").value.trim().toLowerCase();
+const selectedMonth=$("monthFilter").value;
 
 const monthPayments=payments.filter(p=>
   String(p.billing_month).slice(0,7)===selectedMonth
@@ -129,9 +129,9 @@ const list=monthPayments.filter(p=>
   .join(" ").toLowerCase().includes(t)
 );
 
-$("#total").textContent=monthPayments.length;
-$("#pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
-$("#paid").textContent=monthPayments.filter(p=>p.status==="paid").length;
+$("total").textContent=monthPayments.length;
+$("pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
+$("paid").textContent=monthPayments.filter(p=>p.status==="paid").length;
  
  $("rows").innerHTML=list.length?list.map(p=>{
  const flat=p.flats||{},s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
