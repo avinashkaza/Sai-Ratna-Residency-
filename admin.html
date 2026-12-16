@@ -40,7 +40,11 @@ th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-
  <a class="btn gold" href="assets/phonepe-qr.webp.jpeg" target="_blank" rel="noopener">View Payment QR</a>
  <div class="filters">
   <label for="monthFilter">Billing Month</label>
-  <select id="monthFilter"></select>
+  <select id="monthFilter">
+    <option value="2026-12">December 2026</option>
+    <option value="2027-01">January 2027</option>
+    <option value="2027-02">February 2027</option>
+  </select>
 </div>
 <div class="stats">
 <div class="card stat"><span class="muted">Total records</span><strong id="total">0</strong></div>
@@ -110,26 +114,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id.replace(/^#/,""));let payments=[];
 function msg(el,text,kind=""){el.textContent=text;el.className=kind}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function rupees(v){return "Rs. "+new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(Number(v||0))}
+function rupees(v){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0))}
 function month(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}):"—"}
-// Build the billing-month dropdown automatically: from Dec 2026 through 24 months ahead.
-function populateBillingMonths(){
- const select=$("monthFilter");
- const now=new Date();
- const start=new Date(2026,11,1);
- const end=new Date(now.getFullYear(),now.getMonth()+24,1);
- const currentValue=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
- const options=[];
- for(let d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){
-  const value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-  const label=d.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-  options.push(`<option value="${value}">${label}</option>`);
- }
- select.innerHTML=options.join("");
- select.value=currentValue;
- if(!select.value && options.length) select.selectedIndex=0;
-}
-populateBillingMonths();
 async function isAdmin(user){
  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(error)throw error;if(!data)throw new Error("This account is not registered as an administrator.");
@@ -149,11 +135,16 @@ const monthPayments=payments.filter(p=>
   String(p.billing_month).slice(0,7)===selectedMonth
 );
 
+const flatOrder=["G1","G2","G3","101","102","103","104","201","202","203","204","301","302","303","304"];
 const list=monthPayments.filter(p=>
   (f==="all"||p.status===f)&&
   [p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference]
   .join(" ").toLowerCase().includes(t)
-);
+).sort((a,b)=>{
+  const aIndex=flatOrder.indexOf(String(a.flats?.flat_number||"").trim().toUpperCase());
+  const bIndex=flatOrder.indexOf(String(b.flats?.flat_number||"").trim().toUpperCase());
+  return (aIndex<0?flatOrder.length:aIndex)-(bIndex<0?flatOrder.length:bIndex);
+});
 
 $("total").textContent=monthPayments.length;
 $("pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
@@ -365,26 +356,21 @@ $("downloadReport").addEventListener("click", async () => {
   const navy = [20,33,61], gold = [201,162,39];
   const titleMonth = new Date(start+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
 
-  // Load the existing Sai Ratna Residency banner from the site's assets folder.
-  const bannerResponse = await fetch("assets/residency-header.png");
-  if(!bannerResponse.ok) throw new Error("Could not load the residency logo image");
-  const bannerBlob = await bannerResponse.blob();
-  const bannerData = await new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(new Error("Could not read the residency logo image"));
-    reader.readAsDataURL(bannerBlob);
-  });
-  doc.addImage(bannerData,"PNG",10,8,190,57);
-  doc.setDrawColor(...gold); doc.setLineWidth(1.2); doc.line(10,68,200,68);
+  doc.setFillColor(...navy); doc.rect(0,0,210,39,"F");
+  doc.setDrawColor(...gold); doc.setLineWidth(1.5); doc.line(0,40,210,40);
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20);
+  doc.text("SAI RATNA RESIDENCY",14,17);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9);
+  doc.text("Door No. 21-7-6, Paparaju Street, Satyanarayana Puram,",14,25);
+  doc.text("Vijayawada - 520011",14,31);
   doc.setTextColor(30,30,30); doc.setFont("helvetica","bold"); doc.setFontSize(15);
-  doc.text("MONTHLY INCOME & EXPENSE STATEMENT",14,80);
+  doc.text("MONTHLY INCOME & EXPENSE STATEMENT",14,51);
   doc.setFont("helvetica","normal"); doc.setFontSize(11);
-  doc.text(`Report period: ${titleMonth}`,14,88);
-  doc.text(`Prepared on: ${new Date().toLocaleDateString("en-IN")}`,14,95);
+  doc.text(`Report period: ${titleMonth}`,14,59);
+  doc.text(`Prepared on: ${new Date().toLocaleDateString("en-IN")}`,14,66);
 
   doc.autoTable({
-    startY:103,
+    startY:74,
     head:[["Summary","Amount"]],
     body:[
       ["Maintenance received during this month",rupees(monthIncome)],
