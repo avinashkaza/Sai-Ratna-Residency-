@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sai Ratna Residency | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{--navy:#14213d;--gold:#c9a227;--cream:#fff9f0;--line:#e5e7eb}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Arial,sans-serif;color:#252525}
@@ -21,7 +23,7 @@ button,.btn{border:0;border-radius:8px;padding:11px 14px;font-weight:bold;cursor
 th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:bold;text-transform:capitalize}
 .pending{background:#fff3cd;color:#805b00}.paid{background:#dcfce7;color:#166534}.rejected{background:#fee2e2;color:#991b1b}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.message{padding:11px;background:#eef2f7;border-radius:8px}.error{color:#b42318}.success{color:#067647}
-@media(max-width:650px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr}header{padding:15px}h1{font-size:17px}}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.report-actions>div{flex:1;min-width:190px}\n@media(max-width:650px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr}header{padding:15px}h1{font-size:17px}}
 </style>
 </head>
 <body>
@@ -94,6 +96,16 @@ th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-
   <button class="primary" id="saveExpense">Save Expense</button>
   <p id="expenseMsg"></p>
 </div>
+ <div class="card" style="margin-top:20px">
+  <h2>Monthly Financial Report</h2>
+  <p class="muted">Download a PDF showing money actually received during the selected month, expenses, and separate bank/cash balances.</p>
+  <div class="report-actions">
+   <div><label for="reportMonth">Report Month</label><input type="month" id="reportMonth"></div>
+   <div><button class="primary" id="downloadReport">Download Monthly PDF</button></div>
+  </div>
+  <p class="muted">Bank and cash opening balances are the starting balances from 1 January 2027. Enter them above before preparing a report. Maintenance payments confirmed through UPI are treated as bank receipts.</p>
+  <p id="reportMsg"></p>
+ </div>
 </section></main>
 <script>
 const SUPABASE_URL="https://kzracuiqrifxokuzqhhb.supabase.co";
@@ -256,4 +268,176 @@ $("saveExpense").addEventListener("click", async () => {
   msg($("expenseMsg"), "Expense saved successfully!", "success");
   $("expenseDescription").value = "";
   $("expenseAmount").value = "";
-});</script></body></html>
+});
+// Monthly financial PDF. Receipts are counted by actual payment_date, not billing_month.
+function localMonthValue(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+$("reportMonth").value = localMonthValue();
+
+function monthBounds(ym){
+  const [year, mon] = ym.split("-").map(Number);
+  const start = `${ym}-01`;
+  const endDate = new Date(year, mon, 0);
+  const end = `${year}-${String(mon).padStart(2,"0")}-${String(endDate.getDate()).padStart(2,"0")}`;
+  return {start, end};
+}
+function dateLabel(value){
+  if(!value) return "—";
+  return new Date(value+"T00:00:00").toLocaleDateString("en-IN");
+}
+function pdfText(doc, text, x, y, maxWidth=175){
+  const lines = doc.splitTextToSize(String(text ?? ""), maxWidth);
+  doc.text(lines, x, y);
+  return y + lines.length * 5;
+}
+
+$("downloadReport").addEventListener("click", async () => {
+  const ym = $("reportMonth").value;
+  if(!ym){ msg($("reportMsg"),"Please select a report month.","error"); return; }
+  if(!window.jspdf?.jsPDF){ msg($("reportMsg"),"PDF library did not load. Refresh the page and try again.","error"); return; }
+
+  const {start, end} = monthBounds(ym);
+  const baseline = "2027-01-01";
+  if(end < baseline){
+    msg($("reportMsg"),"The financial report starts from January 2027, when the opening balance period begins.","error");
+    return;
+  }
+
+  msg($("reportMsg"),"Preparing your monthly PDF…");
+  const [{data: receipts, error: incomeError}, {data: expenses, error: expenseError}] = await Promise.all([
+    db.from("payments")
+      .select("id,billing_month,amount,status,payment_date,payment_method,transaction_reference,flats(flat_number,owner_name)")
+      .eq("status","paid")
+      .gte("payment_date", baseline)
+      .lt("payment_date", `${end}T23:59:59.999`)
+      .order("payment_date",{ascending:true}),
+    db.from("expenses")
+      .select("expense_date,category,description,amount,payment_mode")
+      .gte("expense_date", baseline)
+      .lte("expense_date", end)
+      .order("expense_date",{ascending:true})
+  ]);
+
+  if(incomeError || expenseError){
+    const problem = incomeError || expenseError;
+    msg($("reportMsg"),"Could not prepare report: "+problem.message+". Please check that the expenses table and its read policy are configured.","error");
+    return;
+  }
+
+  const monthReceipts = (receipts||[]).filter(r => String(r.payment_date||"").slice(0,10) >= start && String(r.payment_date||"").slice(0,10) <= end);
+  const monthExpenses = (expenses||[]).filter(e => e.expense_date >= start && e.expense_date <= end);
+  const bankOpeningRaw = $("bankOpening").value.trim();
+  const cashOpeningRaw = $("cashOpening").value.trim();
+  const hasBankOpening = bankOpeningRaw !== "";
+  const hasCashOpening = cashOpeningRaw !== "";
+  const bankOpening = Number(bankOpeningRaw || 0);
+  const cashOpening = Number(cashOpeningRaw || 0);
+
+  const monthIncome = monthReceipts.reduce((s,r)=>s+Number(r.amount||0),0);
+  const monthExpense = monthExpenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  const bankExpensesMonth = monthExpenses.filter(e=>String(e.payment_mode).toLowerCase()==="bank").reduce((s,e)=>s+Number(e.amount||0),0);
+  const cashExpensesMonth = monthExpenses.filter(e=>String(e.payment_mode).toLowerCase()==="cash").reduce((s,e)=>s+Number(e.amount||0),0);
+
+  const allBankExpenses = (expenses||[]).filter(e=>String(e.payment_mode).toLowerCase()==="bank").reduce((s,e)=>s+Number(e.amount||0),0);
+  const allCashExpenses = (expenses||[]).filter(e=>String(e.payment_mode).toLowerCase()==="cash").reduce((s,e)=>s+Number(e.amount||0),0);
+  const allReceipts = (receipts||[]).reduce((s,r)=>s+Number(r.amount||0),0);
+  const bankClosing = bankOpening + allReceipts - allBankExpenses;
+  const cashClosing = cashOpening - allCashExpenses;
+
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:"mm",format:"a4"});
+  const navy = [20,33,61], gold = [201,162,39];
+  const titleMonth = new Date(start+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+
+  doc.setFillColor(...navy); doc.rect(0,0,210,39,"F");
+  doc.setDrawColor(...gold); doc.setLineWidth(1.5); doc.line(0,40,210,40);
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20);
+  doc.text("SAI RATNA RESIDENCY",14,17);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9);
+  doc.text("Door No. 21-7-6, Paparaju Street, Satyanarayana Puram,",14,25);
+  doc.text("Vijayawada - 520011",14,31);
+  doc.setTextColor(30,30,30); doc.setFont("helvetica","bold"); doc.setFontSize(15);
+  doc.text("MONTHLY INCOME & EXPENSE STATEMENT",14,51);
+  doc.setFont("helvetica","normal"); doc.setFontSize(11);
+  doc.text(`Report period: ${titleMonth}`,14,59);
+  doc.text(`Prepared on: ${new Date().toLocaleDateString("en-IN")}`,14,66);
+
+  doc.autoTable({
+    startY:74,
+    head:[["Summary","Amount"]],
+    body:[
+      ["Maintenance received during this month",rupees(monthIncome)],
+      ["Total expenses during this month",rupees(monthExpense)],
+      ["Net movement during this month",rupees(monthIncome-monthExpense)]
+    ],
+    theme:"grid",
+    headStyles:{fillColor:navy,textColor:255},
+    styles:{fontSize:9,cellPadding:3},
+    columnStyles:{1:{halign:"right"}}
+  });
+
+  let y = doc.lastAutoTable.finalY + 9;
+  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(...navy);
+  doc.text("Expense Details",14,y);
+  doc.autoTable({
+    startY:y+4,
+    head:[["Date","Category","Description","Mode","Amount"]],
+    body: monthExpenses.length ? monthExpenses.map(e=>[
+      dateLabel(e.expense_date), e.category||"—", e.description||"—",
+      String(e.payment_mode||"—").toUpperCase(), rupees(e.amount)
+    ]) : [["—","No expenses recorded","—","—",rupees(0)]],
+    theme:"striped",
+    headStyles:{fillColor:navy,textColor:255},
+    styles:{fontSize:8,cellPadding:2.5,overflow:"linebreak"},
+    columnStyles:{4:{halign:"right"}}
+  });
+
+  y = doc.lastAutoTable.finalY + 9;
+  if(y > 235){ doc.addPage(); y=20; }
+  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(...navy);
+  doc.text("Bank & Cash Position",14,y);
+  doc.autoTable({
+    startY:y+4,
+    head:[["Account","Opening balance (1 Jan 2027)","This month receipts","This month expenses","Closing balance to report date"]],
+    body:[
+      ["Bank",hasBankOpening?rupees(bankOpening):"Not provided",rupees(monthIncome),rupees(bankExpensesMonth),hasBankOpening?rupees(bankClosing):"Not calculated"],
+      ["Cash",hasCashOpening?rupees(cashOpening):"Not provided",rupees(0),rupees(cashExpensesMonth),hasCashOpening?rupees(cashClosing):"Not calculated"]
+    ],
+    theme:"grid",
+    headStyles:{fillColor:navy,textColor:255},
+    styles:{fontSize:7,cellPadding:2.5,overflow:"linebreak"},
+    columnStyles:{1:{cellWidth:39},2:{cellWidth:31},3:{cellWidth:31},4:{cellWidth:42}}
+  });
+
+  y = doc.lastAutoTable.finalY + 9;
+  if(y > 245){ doc.addPage(); y=20; }
+  doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...navy);
+  doc.text("Management Committee",14,y);
+  doc.autoTable({
+    startY:y+4,
+    head:[["Position","Name","Flat","Contact"]],
+    body:[
+      ["President","Pankaj","101","9848125422"],
+      ["Secretary","Harsha","303","9505440389"],
+      ["Treasurer","Avinash","104","9441799474"],
+      ["Joint Secretary","Raghuram","302","8500029274"]
+    ],
+    theme:"grid",
+    headStyles:{fillColor:navy,textColor:255},
+    styles:{fontSize:9,cellPadding:3}
+  });
+
+  const pageCount = doc.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(100);
+    doc.text("Sai Ratna Residency | Monthly financial report",14,289);
+    doc.text(`Page ${i} of ${pageCount}`,196,289,{align:"right"});
+  }
+  doc.save(`Sai-Ratna-Residency-Financial-Report-${ym}.pdf`);
+  msg($("reportMsg"),"PDF downloaded. Please review the figures before sharing with residents.","success");
+});
+
+</script></body></html>
