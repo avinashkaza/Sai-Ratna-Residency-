@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai Ratna Residency | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#14213d;--gold:#c9a227;--cream:#fff9f0;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Arial,sans-serif;color:#252525}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}main{max-width:1150px;margin:28px auto;padding:0 16px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:0 3px 14px #14213d0c}
+.login{max-width:420px;margin:55px auto}h2{color:var(--navy);margin:0 0 16px}
+label{display:block;font-weight:bold;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button,.btn{border:0;border-radius:8px;padding:11px 14px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+.primary{background:var(--navy);color:white}.gold{background:var(--gold);color:#222}.danger{background:#fee2e2;color:#991b1b}.light{background:#eef2f7;color:var(--navy)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{display:block;font-size:26px;color:var(--navy);margin-top:6px}
+.muted{font-size:13px;color:#667085}.filters{display:grid;grid-template-columns:1fr 220px;gap:12px;margin:16px 0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:bold;text-transform:capitalize}
+.pending{background:#fff3cd;color:#805b00}.paid{background:#dcfce7;color:#166534}.rejected{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.message{padding:11px;background:#eef2f7;border-radius:8px}.error{color:#b42318}.success{color:#067647}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr}header{padding:15px}h1{font-size:17px}}
+</style>
+</head>
+<body>
+<header><h1>Sai Ratna Residency — Admin</h1><button id="logout" class="light" hidden>Log out</button></header>
+<main>
+<section id="login" class="card login">
+<h2>Admin Login</h2><p class="muted">Sign in with your registered administrator email and password.</p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" autocomplete="username" required>
+<label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" style="width:100%;margin-top:18px">Sign in</button></form><p id="loginMsg"></p>
+</section>
+<section id="dashboard" hidden>
+<div class="top"><div><h2>Maintenance Payments</h2><span class="muted">Check the UPI reference before confirming payment.</span></div><button id="refresh" class="gold">Refresh payments</button></div>
+<div class="stats">
+<div class="card stat"><span class="muted">Total records</span><strong id="total">0</strong></div>
+<div class="card stat"><span class="muted">Pending</span><strong id="pending">0</strong></div>
+<div class="card stat"><span class="muted">Confirmed</span><strong id="paid">0</strong></div></div>
+<div class="card"><div class="filters"><input id="search" placeholder="Search flat, owner or UPI reference"><select id="filter"><option value="pending">Pending</option><option value="all">All statuses</option><option value="paid">Confirmed</option><option value="rejected">Rejected</option></select></div>
+<p id="dashMsg"></p><div class="tablewrap"><table><thead><tr><th>Flat / Resident</th><th>Billing month</th><th>Amount</th><th>UPI reference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
+</section></main>
+<script>
+const SUPABASE_URL="https://kzracuiqrifxokuzqhhb.supabase.co";
+const SUPABASE_KEY="PASTE_THE_EXISTING_SB_PUBLISHABLE_KEY_HERE";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);let payments=[];
+function msg(el,text,kind=""){el.textContent=text;el.className=kind}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rupees(v){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0))}
+function month(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}):"—"}
+async function isAdmin(user){
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;if(!data)throw new Error("This account is not registered as an administrator.");
+}
+async function load(){
+ msg($("dashMsg"),"");$("rows").innerHTML='<tr><td colspan="6">Loading payments…</td></tr>';
+ const {data,error}=await db.from("payments").select("id,billing_month,amount,status,payment_date,payment_method,transaction_reference,notes,created_at,flats(flat_number,owner_name,phone_number)").order("created_at",{ascending:false});
+ if(error){msg($("dashMsg"),"Could not load payments: "+error.message,"error");$("rows").innerHTML='<tr><td colspan="6">Unable to load records.</td></tr>';return}
+ payments=data||[];render();
+}
+function render(){
+ const f=$("filter").value,t=$("search").value.trim().toLowerCase();
+ const list=payments.filter(p=>(f==="all"||p.status===f)&&[p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference].join(" ").toLowerCase().includes(t));
+ $("total").textContent=payments.length;$("pending").textContent=payments.filter(p=>p.status==="pending").length;$("paid").textContent=payments.filter(p=>p.status==="paid").length;
+ $("rows").innerHTML=list.length?list.map(p=>{
+ const flat=p.flats||{},s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
+ const text=`Hello ${flat.owner_name||"Resident"}, your maintenance payment of ${rupees(p.amount)} for ${flat.flat_number||"your flat"} (${month(p.billing_month)}) has been confirmed by Sai Ratna Residency. Thank you.`;
+ const wa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(text)}`:"";
+ return `<tr><td><b>${esc(flat.flat_number||"Unknown")}</b><br>${esc(flat.owner_name||"—")}<br><span class="muted">${esc(flat.phone_number||"")}</span></td>
+ <td>${esc(month(p.billing_month))}</td><td><b>${rupees(p.amount)}</b></td><td>${esc(p.transaction_reference||"Not provided")}</td>
+ <td><span class="status ${esc(s)}">${esc(s)}</span></td><td><div class="actions">
+ ${s==="pending"?`<button class="gold" data-status="paid" data-id="${esc(p.id)}">Confirm</button><button class="danger" data-status="rejected" data-id="${esc(p.id)}">Reject</button>`:""}
+ ${s==="paid"&&wa?`<a class="btn primary" target="_blank" rel="noopener" href="${wa}">WhatsApp</a>`:""}</div></td></tr>`;
+ }).join(""):'<tr><td colspan="6">No matching payments.</td></tr>';
+}
+async function changeStatus(id,status){
+ if(!confirm(status==="paid"?"Confirm that you have checked and received this payment?":"Reject this payment?"))return;
+ const changes=status==="paid"?{status:"paid",payment_date:new Date().toISOString()}:{status:"rejected"};
+ const {error}=await db.from("payments").update(changes).eq("id",id);
+ if(error){msg($("dashMsg"),"Update failed: "+error.message,"error");return}
+ msg($("dashMsg"),"Payment status updated.","success");await load();
+}
+async function openDashboard(user){
+ await isAdmin(user);$("login").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;await load();
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg($("loginMsg"),"Signing in…");
+ const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){msg($("loginMsg"),error.message,"error");return}
+ try{await openDashboard(data.user)}catch(err){await db.auth.signOut();msg($("loginMsg"),err.message,"error")}
+});
+$("rows").addEventListener("click",e=>{const b=e.target.closest("button[data-status]");if(b)changeStatus(b.dataset.id,b.dataset.status)});
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();payments=[];$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("password").value=""});
+(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await openDashboard(data.session.user)}catch(e){await db.auth.signOut();msg($("loginMsg"),e.message,"error")}}})();
+</script></body></html>
