@@ -135,26 +135,16 @@ const monthPayments=payments.filter(p=>
   String(p.billing_month).slice(0,7)===selectedMonth
 );
 
-const flatOrder = [
-  "G1", "G2", "G3",
-  "101", "102", "103", "104",
-  "201", "202", "203", "204",
-  "301", "302", "303", "304"
-];
-
-const list = monthPayments
-  .filter(p =>
-    (f === "all" || p.status === f) &&
-    [p.flats?.flat_number, p.flats?.owner_name, p.transaction_reference]
-      .join(" ")
-      .toLowerCase()
-      .includes(q)
-  )
-  .sort((a, b) => {
-    const aIndex = flatOrder.indexOf(String(a.flats?.flat_number || "").trim().toUpperCase());
-    const bIndex = flatOrder.indexOf(String(b.flats?.flat_number || "").trim().toUpperCase());
-    return aIndex - bIndex;
-  });
+const flatOrder=["G1","G2","G3","101","102","103","104","201","202","203","204","301","302","303","304"];
+const list=monthPayments.filter(p=>
+  (f==="all"||p.status===f)&&
+  [p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference]
+  .join(" ").toLowerCase().includes(t)
+).sort((a,b)=>{
+  const aIndex=flatOrder.indexOf(String(a.flats?.flat_number||"").trim().toUpperCase());
+  const bIndex=flatOrder.indexOf(String(b.flats?.flat_number||"").trim().toUpperCase());
+  return (aIndex<0?flatOrder.length:aIndex)-(bIndex<0?flatOrder.length:bIndex);
+});
 
 $("total").textContent=monthPayments.length;
 $("pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
