@@ -115,7 +115,7 @@ Thank you for your cooperation.
 
 *Regards,*
 Sai Ratna Residency Management`;
-  const qrLink = `https://wa.me/${phone.startsWith("91") ? phone : "91" + phone}?text=${encodeURIComponent(qrText)}`;
+ 
 const reminderWa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(reminderText)}`:"";
   const qrText = `SAI RATNA RESIDENCY
 
@@ -134,7 +134,7 @@ After payment, please submit your UPI transaction reference on our website.
 
 Regards,
 Sai Ratna Residency Management`;
-
+ 
 const qrLink = `https://wa.me/${phone.startsWith("91") ? phone : "91" + phone}?text=${encodeURIComponent(qrText)}`;
  return `<tr><td><b>${esc(flat.flat_number||"Unknown")}</b><br>${esc(flat.owner_name||"—")}<br><span class="muted">${esc(flat.phone_number||"")}</span></td>
  <td>${esc(month(p.billing_month))}</td><td><b>${rupees(p.amount)}</b></td><td>${esc(p.transaction_reference||"Not provided")}</td>
