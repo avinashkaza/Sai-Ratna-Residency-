@@ -36,6 +36,14 @@ th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-
 <section id="dashboard" hidden>
 <div class="top"><div><h2>Maintenance Payments</h2><span class="muted">Check the UPI reference before confirming payment.</span></div><button id="refresh" class="gold">Refresh payments</button></div>
  <a class="btn gold" href="assets/phonepe-qr.webp.jpeg" target="_blank" rel="noopener">View Payment QR</a>
+ <div class="filters">
+  <label for="monthFilter">Billing Month</label>
+  <select id="monthFilter">
+    <option value="2026-12">December 2026</option>
+    <option value="2027-01">January 2027</option>
+    <option value="2027-02">February 2027</option>
+  </select>
+</div>
 <div class="stats">
 <div class="card stat"><span class="muted">Total records</span><strong id="total">0</strong></div>
 <div class="card stat"><span class="muted">Pending</span><strong id="pending">0</strong></div>
@@ -107,9 +115,24 @@ async function load(){
  payments=data||[];render();
 }
 function render(){
- const f=$("filter").value,t=$("search").value.trim().toLowerCase();
- const list=payments.filter(p=>(f==="all"||p.status===f)&&[p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference].join(" ").toLowerCase().includes(t));
- $("total").textContent=payments.length;$("pending").textContent=payments.filter(p=>p.status==="pending").length;$("paid").textContent=payments.filter(p=>p.status==="paid").length;
+ const f=$("#filter").value;
+const t=$("#search").value.trim().toLowerCase();
+const selectedMonth=$("#monthFilter").value;
+
+const monthPayments=payments.filter(p=>
+  String(p.billing_month).slice(0,7)===selectedMonth
+);
+
+const list=monthPayments.filter(p=>
+  (f==="all"||p.status===f)&&
+  [p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference]
+  .join(" ").toLowerCase().includes(t)
+);
+
+$("#total").textContent=monthPayments.length;
+$("#pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
+$("#paid").textContent=monthPayments.filter(p=>p.status==="paid").length;
+ 
  $("rows").innerHTML=list.length?list.map(p=>{
  const flat=p.flats||{},s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
  const text=`*SAI RATNA RESIDENCY*
@@ -205,6 +228,7 @@ $("loginForm").addEventListener("submit",async e=>{
  try{await openDashboard(data.user)}catch(err){await db.auth.signOut();msg($("loginMsg"),err.message,"error")}
 });
 $("rows").addEventListener("click",e=>{const b=e.target.closest("button[data-status]");if(b)changeStatus(b.dataset.id,b.dataset.status)});
+ $("monthFilter").addEventListener("change",render);
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();payments=[];$("dashboard").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("password").value=""});
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await openDashboard(data.session.user)}catch(e){await db.auth.signOut();msg($("loginMsg"),e.message,"error")}}})();
