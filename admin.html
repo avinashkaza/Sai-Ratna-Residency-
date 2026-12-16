@@ -40,11 +40,7 @@ th{font-size:12px;color:#667085;text-transform:uppercase}.status{display:inline-
  <a class="btn gold" href="assets/phonepe-qr.webp.jpeg" target="_blank" rel="noopener">View Payment QR</a>
  <div class="filters">
   <label for="monthFilter">Billing Month</label>
-  <select id="monthFilter">
-    <option value="2026-12">December 2026</option>
-    <option value="2027-01">January 2027</option>
-    <option value="2027-02">February 2027</option>
-  </select>
+  <select id="monthFilter"></select>
 </div>
 <div class="stats">
 <div class="card stat"><span class="muted">Total records</span><strong id="total">0</strong></div>
@@ -116,6 +112,24 @@ function msg(el,text,kind=""){el.textContent=text;el.className=kind}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function rupees(v){return "Rs. "+new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(Number(v||0))}
 function month(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}):"—"}
+// Build the billing-month dropdown automatically: from Dec 2026 through 24 months ahead.
+function populateBillingMonths(){
+ const select=$("monthFilter");
+ const now=new Date();
+ const start=new Date(2026,11,1);
+ const end=new Date(now.getFullYear(),now.getMonth()+24,1);
+ const currentValue=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+ const options=[];
+ for(let d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){
+  const value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const label=d.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  options.push(`<option value="${value}">${label}</option>`);
+ }
+ select.innerHTML=options.join("");
+ select.value=currentValue;
+ if(!select.value && options.length) select.selectedIndex=0;
+}
+populateBillingMonths();
 async function isAdmin(user){
  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(error)throw error;if(!data)throw new Error("This account is not registered as an administrator.");
