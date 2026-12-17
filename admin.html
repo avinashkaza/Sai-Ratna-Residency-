@@ -126,6 +126,20 @@ async function load(){
  if(error){msg($("dashMsg"),"Could not load payments: "+error.message,"error");$("rows").innerHTML='<tr><td colspan="6">Unable to load records.</td></tr>';return}
  payments=data||[];render();
 }
+// Supabase relationships can be returned as either an object or an array.
+// Normalize the related flat record so filtering, sorting and display all use the same value.
+function flatInfo(payment){
+  const related=payment?.flats;
+  return (Array.isArray(related)?related[0]:related)||{};
+}
+
+const flatOrder=["G1","G2","G3","101","102","103","104","201","202","203","204","301","302","303","304"];
+function flatSortIndex(payment){
+  const flatNumber=String(flatInfo(payment).flat_number||"").trim().toUpperCase();
+  const index=flatOrder.indexOf(flatNumber);
+  return index===-1?flatOrder.length:index;
+}
+
 function render(){
  const f=$("filter").value;
 const t=$("search").value.trim().toLowerCase();
@@ -135,23 +149,19 @@ const monthPayments=payments.filter(p=>
   String(p.billing_month).slice(0,7)===selectedMonth
 );
 
-const flatOrder=["G1","G2","G3","101","102","103","104","201","202","203","204","301","302","303","304"];
-const list=monthPayments.filter(p=>
-  (f==="all"||p.status===f)&&
-  [p.flats?.flat_number,p.flats?.owner_name,p.transaction_reference]
-  .join(" ").toLowerCase().includes(t)
-).sort((a,b)=>{
-  const aIndex=flatOrder.indexOf(String(a.flats?.flat_number||"").trim().toUpperCase());
-  const bIndex=flatOrder.indexOf(String(b.flats?.flat_number||"").trim().toUpperCase());
-  return (aIndex<0?flatOrder.length:aIndex)-(bIndex<0?flatOrder.length:bIndex);
-});
+const list=monthPayments.filter(p=>{
+  const flat=flatInfo(p);
+  return (f==="all"||p.status===f)&&
+    [flat.flat_number,flat.owner_name,p.transaction_reference]
+      .join(" ").toLowerCase().includes(t);
+}).sort((a,b)=>flatSortIndex(a)-flatSortIndex(b));
 
 $("total").textContent=monthPayments.length;
 $("pending").textContent=monthPayments.filter(p=>p.status==="pending").length;
 $("paid").textContent=monthPayments.filter(p=>p.status==="paid").length;
  
  $("rows").innerHTML=list.length?list.map(p=>{
- const flat=p.flats||{},s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
+ const flat=flatInfo(p),s=String(p.status||"pending").toLowerCase(),phone=String(flat.phone_number||"").replace(/\D/g,"");
  const text=`*SAI RATNA RESIDENCY*
 *MAINTENANCE PAYMENT CONFIRMATION*
 
