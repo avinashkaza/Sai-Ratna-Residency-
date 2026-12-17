@@ -140,6 +140,11 @@ function flatSortIndex(payment){
   return index===-1?flatOrder.length:index;
 }
 
+function ownerNameWithGaru(name){
+  const clean=String(name||"Resident").trim();
+  return /\bgaru\s*$/i.test(clean)?clean:`${clean} garu`;
+}
+
 function render(){
  const f=$("filter").value;
 const t=$("search").value.trim().toLowerCase();
@@ -165,7 +170,7 @@ $("paid").textContent=monthPayments.filter(p=>p.status==="paid").length;
  const text=`*SAI RATNA RESIDENCY*
 *MAINTENANCE PAYMENT CONFIRMATION*
 
-Dear ${flat.owner_name||"Resident"},
+Dear ${ownerNameWithGaru(flat.owner_name)},
 
 We are pleased to confirm that your maintenance payment has been received successfully.
 
@@ -185,7 +190,7 @@ Sai Ratna Residency Management`;
 const reminderText=`*SAI RATNA RESIDENCY*
 *MONTHLY MAINTENANCE REMINDER*
 
-Dear ${flat.owner_name||"Resident"},
+Dear ${ownerNameWithGaru(flat.owner_name)},
 
 Your maintenance payment for *${month(p.billing_month)}* is still pending.
 
@@ -213,7 +218,7 @@ Sai Ratna Residency Management`;
 const reminderWa=phone?`https://wa.me/${phone.startsWith("91")?phone:"91"+phone}?text=${encodeURIComponent(reminderText)}`:"";
   const qrText = `SAI RATNA RESIDENCY
 
-Dear ${flat.owner_name || "Resident"},
+Dear ${ownerNameWithGaru(flat.owner_name)},
 
 Please scan this QR code to pay your maintenance.
 
